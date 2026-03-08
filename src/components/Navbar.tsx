@@ -1,0 +1,118 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import {
+  ShoppingBag,
+  Heart,
+  Search,
+  Menu,
+  UserCircle,
+  Settings,
+} from "lucide-react";
+import { useCartStore } from "@/lib/store";
+import { CartDrawer } from "./CartDrawer";
+const Navbar = () => {
+  const [isCartOpen, setIsCartOpen] = useState(false);
+  const cartItemsCount = useCartStore((state) => state.items.length);
+  return (
+    <>
+      {" "}
+      <nav className="border-b bg-background/80 backdrop-blur-md sticky top-0 z-40 supports-[backdrop-filter]:bg-background/60">
+        {" "}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          {" "}
+          <div className="flex items-center justify-between h-16">
+            {" "}
+            {/* Left Box: Logo & Primary Links */}{" "}
+            <div className="flex items-center space-x-8">
+              {" "}
+              <Link
+                to="/"
+                className="text-2xl font-display font-bold text-primary-600 tracking-tight"
+              >
+                {" "}
+                DIRACT{" "}
+              </Link>{" "}
+              <div className="hidden md:flex space-x-6">
+                {" "}
+                <Link
+                  to="/shop"
+                  className="text-sm font-medium text-foreground hover:text-primary-500 transition-colors"
+                >
+                  Shop
+                </Link>{" "}
+                <Link
+                  to="/battery-dealers"
+                  className="text-sm font-medium text-foreground hover:text-primary-500 transition-colors"
+                >
+                  Batteries
+                </Link>{" "}
+                <Link
+                  to="/insta-qfix"
+                  className="text-sm font-medium flex items-center gap-1 text-primary-600 hover:text-primary-700 transition-colors"
+                >
+                  {" "}
+                  <Settings className="w-4 h-4" /> Insta Qfix{" "}
+                </Link>{" "}
+              </div>{" "}
+            </div>{" "}
+            {/* Right Box: Search, Actions, Profile */}{" "}
+            <div className="flex items-center space-x-4">
+              {" "}
+              <div className="hidden lg:flex relative">
+                {" "}
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />{" "}
+                <input
+                  type="text"
+                  placeholder="Search products..."
+                  className="pl-9 pr-4 py-1.5 w-64 bg-slate-100 dark:bg-slate-900 border-transparent rounded-full text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500 transition-all font-sans"
+                />{" "}
+              </div>{" "}
+              <Link
+                to="/wishlist"
+                className="p-2 text-slate-500 hover:text-red-500 transition-colors hidden sm:block"
+              >
+                {" "}
+                <Heart className="w-5 h-5" />{" "}
+              </Link>{" "}
+              <button
+                onClick={() => setIsCartOpen(true)}
+                className="relative p-2 text-slate-500 hover:text-primary-600 transition-colors"
+              >
+                {" "}
+                <ShoppingBag className="w-5 h-5" />{" "}
+                {cartItemsCount > 0 && (
+                  <span className="absolute top-1 right-1 h-4 w-4 rounded-full bg-primary-600 flex items-center justify-center text-[10px] font-bold text-white border-2 border-background">
+                    {" "}
+                    {cartItemsCount}{" "}
+                  </span>
+                )}{" "}
+              </button>{" "}
+              <div className="hidden sm:flex items-center pl-2 border-l border-border">
+                {" "}
+                <Link
+                  to="/merchant"
+                  className="text-xs font-semibold uppercase text-slate-400 hover:text-primary-500 mr-4 tracking-wider"
+                >
+                  Sell
+                </Link>{" "}
+                <Link to="/dashboard" className="flex items-center gap-2">
+                  {" "}
+                  <UserCircle className="w-6 h-6 text-slate-400 hover:text-primary-600 transition-colors" />{" "}
+                </Link>{" "}
+              </div>{" "}
+              <button className="md:hidden p-2 text-slate-500">
+                {" "}
+                <Menu className="w-5 h-5" />{" "}
+              </button>{" "}
+            </div>{" "}
+          </div>{" "}
+        </div>{" "}
+      </nav>{" "}
+      <CartDrawer
+        isOpen={isCartOpen}
+        onClose={() => setIsCartOpen(false)}
+      />{" "}
+    </>
+  );
+};
+export default Navbar;
