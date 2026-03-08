@@ -1,23 +1,28 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { User } from "@supabase/supabase-js";
+import type { Profile } from "./supabase";
 
 interface AuthState {
     user: User | null;
+    profile: Profile | null;
     setUser: (user: User | null) => void;
+    setProfile: (profile: Profile | null) => void;
     isLoading: boolean;
     setIsLoading: (isLoading: boolean) => void;
 }
 
 export const useAuthStore = create<AuthState>((set) => ({
     user: null,
+    profile: null,
     setUser: (user) => set({ user }),
+    setProfile: (profile) => set({ profile }),
     isLoading: true,
     setIsLoading: (isLoading) => set({ isLoading }),
 }));
 
 export interface CartItem {
-    id: string; // product ID
+    id: string;
     title: string;
     price: number;
     quantity: number;
@@ -60,8 +65,6 @@ export const useCartStore = create<CartState>()(
                 return items.reduce((total, item) => total + (item.price * item.quantity), 0);
             }
         }),
-        {
-            name: 'diract-cart-storage',
-        }
+        { name: 'diract-cart-storage' }
     )
 );

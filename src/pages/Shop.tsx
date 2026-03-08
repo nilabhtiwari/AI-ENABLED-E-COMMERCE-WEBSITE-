@@ -1,146 +1,105 @@
-import { useState, useMemo } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { Filter, SlidersHorizontal } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { supabase } from '@/lib/supabase';
 import { ProductCard } from '@/components/ProductCard';
-import { mockProducts } from '@/lib/mock-data';
+import type { Product } from '@/types';
+import { Search, SlidersHorizontal } from 'lucide-react';
 
 export default function Shop() {
-    const [searchParams, setSearchParams] = useSearchParams();
-    const [isFilterOpen, setIsFilterOpen] = useState(false);
+    const [products, setProducts] = useState<Product[]>([]);
+    const [filtered, setFiltered] = useState<Product[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [search, setSearch] = useState('');
+    const [category, setCategory] = useState('all');
+    const [maxPrice, setMaxPrice] = useState(5000);
+    const [inStockOnly, setInStockOnly] = useState(false);
+    const [categories, setCategories] = useState<string[]>([]);
 
-    // Read filters
-    const categoryFilter = searchParams.get('category');
-    const maxPriceFilter = Number(searchParams.get('maxPrice')) || 5000;
-    const hideOutOfStock = searchParams.get('inStock') === 'true';
-
-    // Available categories
-    const categories = useMemo(() => {
-        const cats = new Set(mockProducts.map(p => p.category));
-        return Array.from(cats);
+    useEffect(() => {
+        const fetchProducts = async () => {
+            setLoading(true);
+            const { data, error } = await supabase
+                .from('products')
+                .select('*')
+                .order('created_at', { ascending: false });
+            if (!error && data) {
+                setProducts(data as Product[]);
+                const cats = [...new Set(data.map((p: Product) => p.category))];
+                setCategories(cats);
+            }
+            setLoading(false);
+        };
+        fetchProducts();
     }, []);
 
-    // Filter products
-    const filteredProducts = useMemo(() => {
-        return mockProducts.filter((p) => {
-            if (categoryFilter && p.category !== categoryFilter) return false;
-            if (p.price > maxPriceFilter) return false;
-            if (hideOutOfStock && p.stock === 0) return false;
-            return true;
-        });
-    }, [categoryFilter, maxPriceFilter, hideOutOfStock]);
-
-    // Update URL params
-    const updateFilter = (key: string, value: string | null) => {
-        const newParams = new URLSearchParams(searchParams);
-        if (value === null) {
-            newParams.delete(key);
-        } else {
-            newParams.set(key, value);
-        }
-        setSearchParams(newParams);
-    };
+    useEffect(() => {
+        let result = products;
+        if (category !== 'all') result = result.filter(p => p.category === category);
+        if (inStockOnly) result = result.filter(p => p.stock > 0);
+        if (search) result = result.filter(p => p.title.toLowerCase().includes(search.toLowerCase()) || p.brand?.toLowerCase().includes(search.toLowerCase()));
+        result = result.filter(p => p.price <= maxPrice);
+        setFiltered(result);
+    }, [products, category, inStockOnly, search, maxPrice]);
 
     return (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-            <div className="flex items-center justify-between mb-8 pb-8 border-b border-border">
-                <div>
-                    <h1 className="text-4xl font-display font-bold text-foreground">All Products</h1>
-                    <p className="text-slate-500 mt-2">Showing {filteredProducts.length} results</p>
-                </div>
-                <button
-                    onClick={() => setIsFilterOpen(!isFilterOpen)}
-                    className="lg:hidden flex items-center gap-2 p-2 px-4 rounded-xl border border-input bg-card text-foreground hover:bg-slate-50 transition-colors"
-                >
-                    <Filter className="w-5 h-5" /> Filters
-                </button>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div className="mb-6">
+                <h1 className="text-3xl font-bold font-display mb-1">All Products</h1>
+                <p className="text-slate-500 text-sm">Showing {filtered.length} result{filtered.length !== 1 ? 's' : ''}</p>
             </div>
-
             <div className="flex flex-col lg:flex-row gap-8">
-                {/* Filters Sidebar */}
-                <div className={`lg:w-64 flex-shrink-0 space-y-8 ${isFilterOpen ? 'block' : 'hidden lg:block'}`}>
-                    <div className="flex items-center gap-2 font-semibold text-lg pb-4 border-b border-border">
-                        <SlidersHorizontal className="w-5 h-5" /> Filters
-                    </div>
-
-                    <div>
-                        <h3 className="font-semibold mb-4 text-foreground">Categories</h3>
-                        <div className="space-y-3">
-                            <label className="flex items-center gap-2 cursor-pointer group">
-                                <input
-                                    type="radio"
-                                    name="category"
-                                    checked={!categoryFilter}
-                                    onChange={() => updateFilter('category', null)}
-                                    className="w-4 h-4 text-primary-600 border-slate-300 focus:ring-primary-500"
-                                />
-                                <span className="text-slate-600 group-hover:text-foreground">All Categories</span>
-                            </label>
-                            {categories.map(cat => (
-                                <label key={cat} className="flex items-center gap-2 cursor-pointer group">
-                                    <input
-                                        type="radio"
-                                        name="category"
-                                        checked={categoryFilter === cat}
-                                        onChange={() => updateFilter('category', cat)}
-                                        className="w-4 h-4 text-primary-600 border-slate-300 focus:ring-primary-500"
-                                    />
-                                    <span className="text-slate-600 group-hover:text-foreground capitalize">{cat.replace('_', ' ')}</span>
-                                </label>
-                            ))}
+                {/* Sidebar Filters */}
+                <aside className="w-full lg:w-64 shrink-0">
+                    <div className="bg-white border border-slate-100 rounded-2xl p-5 space-y-6 sticky top-20">
+                        <div className="flex items-center gap-2 font-semibold text-slate-700">
+                            <SlidersHorizontal className="w-4 h-4" /> Filters
                         </div>
-                    </div>
-
-                    <div className="pt-6 border-t border-border">
-                        <h3 className="font-semibold mb-4 text-foreground">Price Range</h3>
-                        <div className="space-y-4">
-                            <input
-                                type="range"
-                                min="0"
-                                max="5000"
-                                step="50"
-                                value={maxPriceFilter}
-                                onChange={(e) => updateFilter('maxPrice', e.target.value)}
-                                className="w-full accent-primary-600"
-                            />
-                            <div className="flex justify-between text-sm text-slate-500">
-                                <span>$0</span>
-                                <span className="font-medium text-foreground">Up to ${maxPriceFilter}</span>
+                        <div className="relative">
+                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                            <input type="text" placeholder="Search..." value={search} onChange={e => setSearch(e.target.value)}
+                                className="w-full pl-9 pr-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-400" />
+                        </div>
+                        <div>
+                            <h3 className="font-medium text-sm mb-3">Categories</h3>
+                            <div className="space-y-2">
+                                {['all', ...categories].map(cat => (
+                                    <label key={cat} className="flex items-center gap-2 cursor-pointer">
+                                        <input type="radio" name="category" checked={category === cat} onChange={() => setCategory(cat)}
+                                            className="accent-primary-600" />
+                                        <span className="text-sm capitalize">{cat === 'all' ? 'All Categories' : cat}</span>
+                                    </label>
+                                ))}
                             </div>
                         </div>
-                    </div>
-
-                    <div className="pt-6 border-t border-border">
-                        <h3 className="font-semibold mb-4 text-foreground">Availability</h3>
-                        <label className="flex items-center gap-2 cursor-pointer group">
-                            <input
-                                type="checkbox"
-                                checked={hideOutOfStock}
-                                onChange={(e) => updateFilter('inStock', e.target.checked ? 'true' : null)}
-                                className="w-4 h-4 rounded text-primary-600 border-slate-300 focus:ring-primary-500"
-                            />
-                            <span className="text-slate-600 group-hover:text-foreground">In Stock Only</span>
-                        </label>
-                    </div>
-
-                    <button
-                        onClick={() => setSearchParams({})}
-                        className="w-full py-2 text-sm text-red-500 hover:text-red-600 border border-red-200 hover:bg-red-50 rounded-xl transition-colors mt-8"
-                    >
-                        Clear All Filters
-                    </button>
-                </div>
-
-                {/* Products Grid */}
-                <div className="flex-1">
-                    {filteredProducts.length === 0 ? (
-                        <div className="flex flex-col items-center justify-center p-12 lg:p-24 rounded-2xl border-2 border-dashed border-border bg-slate-50/50 dark:bg-slate-900/50 text-center">
-                            <Filter className="w-12 h-12 text-slate-300 mb-4" />
-                            <h3 className="text-lg font-bold text-foreground mb-2">No products found</h3>
-                            <p className="text-slate-500">Try adjusting your filters to find what you're looking for.</p>
+                        <div>
+                            <h3 className="font-medium text-sm mb-3">Price Range</h3>
+                            <input type="range" min={0} max={5000} step={50} value={maxPrice} onChange={e => setMaxPrice(Number(e.target.value))}
+                                className="w-full accent-primary-600" />
+                            <div className="flex justify-between text-xs text-slate-500 mt-1">
+                                <span>$0</span><span>Up to ${maxPrice}</span>
+                            </div>
                         </div>
+                        <div>
+                            <h3 className="font-medium text-sm mb-3">Availability</h3>
+                            <label className="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" checked={inStockOnly} onChange={e => setInStockOnly(e.target.checked)} className="accent-primary-600" />
+                                <span className="text-sm">In Stock Only</span>
+                            </label>
+                        </div>
+                    </div>
+                </aside>
+                {/* Product Grid */}
+                <div className="flex-1">
+                    {loading ? (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+                            {[...Array(6)].map((_, i) => (
+                                <div key={i} className="bg-slate-100 rounded-2xl animate-pulse h-80" />
+                            ))}
+                        </div>
+                    ) : filtered.length === 0 ? (
+                        <div className="text-center py-24 text-slate-400">No products match your filters.</div>
                     ) : (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                            {filteredProducts.map(product => (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+                            {filtered.map(product => (
                                 <ProductCard key={product.id} product={product} />
                             ))}
                         </div>
