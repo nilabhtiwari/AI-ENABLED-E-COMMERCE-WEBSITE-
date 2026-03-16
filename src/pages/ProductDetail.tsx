@@ -4,7 +4,6 @@ import { Star, Shield, Info, ShoppingCart, Heart, Minus, Plus, ArrowLeft } from 
 import { Button } from '@/components/ui/Button';
 import { supabase } from '@/lib/supabase';
 import { useCartStore } from '@/lib/store';
-import { useCurrencyStore } from '@/lib/currency';
 import { ProductReviews } from '@/components/ProductReviews';
 import type { Product } from '@/types';
 
