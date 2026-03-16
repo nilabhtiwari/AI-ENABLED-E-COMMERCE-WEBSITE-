@@ -11,6 +11,7 @@ export default function Shop() {
     const [search, setSearch] = useState('');
     const [category, setCategory] = useState('all');
     const [maxPrice, setMaxPrice] = useState(5000);
+    const [absoluteMaxPrice, setAbsoluteMaxPrice] = useState(5000);
     const [inStockOnly, setInStockOnly] = useState(false);
     const [categories, setCategories] = useState<string[]>([]);
 
@@ -21,10 +22,20 @@ export default function Shop() {
                 .from('products')
                 .select('*')
                 .order('created_at', { ascending: false });
-            if (!error && data) {
-                setProducts(data as Product[]);
-                const cats = [...new Set(data.map((p: Product) => p.category))];
+            
+            if (error) {
+               console.error("Supabase Error:", error);
+               setProducts([{ id: 'error', title: JSON.stringify(error), price: 0, currency: 'USD', category: 'error', stock: 0, images: [] } as any]);
+            } else if (data) {
+                const fetchedProducts = data as Product[];
+                setProducts(fetchedProducts);
+                const cats = [...new Set(fetchedProducts.map((p: Product) => p.category))];
                 setCategories(cats);
+                const highest = Math.max(...fetchedProducts.map(p => p.price), 1000);
+                setAbsoluteMaxPrice(highest);
+                setMaxPrice(highest);
+            } else {
+                setProducts([{ id: 'nodata', title: 'No Data Returned', price: 0, currency: 'USD', category: 'error', stock: 0, images: [] } as any]);
             }
             setLoading(false);
         };
@@ -46,6 +57,13 @@ export default function Shop() {
                 <h1 className="text-3xl font-bold font-display mb-1">All Products</h1>
                 <p className="text-slate-500 text-sm">Showing {filtered.length} result{filtered.length !== 1 ? 's' : ''}</p>
             </div>
+            
+            {products.length > 0 && products[0].id === 'error' && (
+                <div className="bg-red-100 text-red-800 p-4 rounded-xl mb-4 font-mono text-xs overflow-auto">
+                    {products[0].title}
+                </div>
+            )}
+            
             <div className="flex flex-col lg:flex-row gap-8">
                 {/* Sidebar Filters */}
                 <aside className="w-full lg:w-64 shrink-0">
@@ -72,7 +90,7 @@ export default function Shop() {
                         </div>
                         <div>
                             <h3 className="font-medium text-sm mb-3">Price Range</h3>
-                            <input type="range" min={0} max={5000} step={50} value={maxPrice} onChange={e => setMaxPrice(Number(e.target.value))}
+                            <input type="range" min={0} max={absoluteMaxPrice} step={Math.max(1, Math.floor(absoluteMaxPrice / 100))} value={maxPrice} onChange={e => setMaxPrice(Number(e.target.value))}
                                 className="w-full accent-primary-600" />
                             <div className="flex justify-between text-xs text-slate-500 mt-1">
                                 <span>$0</span><span>Up to ${maxPrice}</span>
@@ -100,7 +118,7 @@ export default function Shop() {
                     ) : (
                         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
                             {filtered.map(product => (
-                                <ProductCard key={product.id} product={product} />
+                                product.id === 'error' || product.id === 'nodata' ? null : <ProductCard key={product.id} product={product} />
                             ))}
                         </div>
                     )}
