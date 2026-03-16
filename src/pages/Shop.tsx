@@ -1,14 +1,18 @@
 import { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
 import { ProductCard } from '@/components/ProductCard';
 import type { Product } from '@/types';
 import { Search, SlidersHorizontal } from 'lucide-react';
 
 export default function Shop() {
+    const [searchParams] = useSearchParams();
+    const initialSearch = searchParams.get('search') || '';
+    
     const [products, setProducts] = useState<Product[]>([]);
     const [filtered, setFiltered] = useState<Product[]>([]);
     const [loading, setLoading] = useState(true);
-    const [search, setSearch] = useState('');
+    const [search, setSearch] = useState(initialSearch);
     const [category, setCategory] = useState('all');
     const [maxPrice, setMaxPrice] = useState(5000);
     const [absoluteMaxPrice, setAbsoluteMaxPrice] = useState(5000);

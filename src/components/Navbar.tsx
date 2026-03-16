@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   ShoppingBag, Heart, Search, Menu, UserCircle, Settings, LogOut, Globe,
 } from "lucide-react";
@@ -11,12 +11,22 @@ import { CartDrawer } from "./CartDrawer";
 const Navbar = () => {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
   const cartItemsCount = useCartStore((state) => state.items.length);
   const { user, profile } = useAuthStore();
   const { currency, setCurrency, currencies } = useCurrencyStore();
+  const navigate = useNavigate();
 
   const handleSignOut = async () => {
     await supabase.auth.signOut();
+  };
+
+  const handleSearch = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter' && searchQuery.trim()) {
+      navigate(`/shop?search=${encodeURIComponent(searchQuery.trim())}`);
+      setSearchQuery("");
+      setMenuOpen(false);
+    }
   };
 
   return (
@@ -40,6 +50,9 @@ const Navbar = () => {
               <div className="hidden lg:flex relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                 <input type="text" placeholder="Search products..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onKeyDown={handleSearch}
                   className="pl-9 pr-4 py-1.5 w-64 bg-slate-100 dark:bg-slate-900 border-transparent rounded-full text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500 transition-all" />
               </div>
               <div className="hidden sm:flex items-center gap-1 bg-slate-100 rounded-full px-2 py-1">
@@ -61,7 +74,7 @@ const Navbar = () => {
                 )}
               </button>
               <div className="hidden sm:flex items-center pl-2 border-l border-border gap-3">
-                <Link to="/merchant" className="text-xs font-semibold uppercase text-slate-400 hover:text-primary-500 tracking-wider">Sell</Link>
+                <Link to="/merchant" className="text-xs font-semibold uppercase text-slate-400 hover:text-primary-500 tracking-wider">Merchant Portal</Link>
                 {user ? (
                   <div className="flex items-center gap-2">
                     <Link to="/dashboard" className="flex items-center gap-1 text-sm font-medium text-slate-600 hover:text-primary-600">
