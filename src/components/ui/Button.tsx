@@ -40,6 +40,19 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       lg: "h-12 px-8 text-lg",
       icon: "h-10 w-10",
     };
+
+    if (asChild) {
+      return (
+        <Comp
+          ref={ref}
+          className={cn(baseStyles, variants[variant], sizes[size], className)}
+          {...(props as any)}
+        >
+          {children}
+        </Comp>
+      );
+    }
+
     return (
       <Comp
         ref={ref}
