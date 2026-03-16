@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  ShoppingBag, Heart, Search, Menu, UserCircle, Settings, LogOut,
+  ShoppingBag, Heart, Search, Menu, UserCircle, Settings, LogOut, Globe,
 } from "lucide-react";
 import { useCartStore, useAuthStore } from "@/lib/store";
+import { useCurrencyStore } from "@/lib/currency";
 import { supabase } from "@/lib/supabase";
 import { CartDrawer } from "./CartDrawer";
 
@@ -12,6 +13,7 @@ const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const cartItemsCount = useCartStore((state) => state.items.length);
   const { user, profile } = useAuthStore();
+  const { currency, setCurrency, currencies } = useCurrencyStore();
 
   const handleSignOut = async () => {
     await supabase.auth.signOut();
@@ -39,6 +41,13 @@ const Navbar = () => {
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                 <input type="text" placeholder="Search products..."
                   className="pl-9 pr-4 py-1.5 w-64 bg-slate-100 dark:bg-slate-900 border-transparent rounded-full text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500 transition-all" />
+              </div>
+              <div className="hidden sm:flex items-center gap-1 bg-slate-100 rounded-full px-2 py-1">
+                <Globe className="w-3.5 h-3.5 text-slate-500" />
+                <select value={currency} onChange={e => setCurrency(e.target.value)}
+                  className="bg-transparent text-xs font-medium text-slate-700 outline-none cursor-pointer pr-1">
+                  {currencies.map(c => <option key={c} value={c}>{c}</option>)}
+                </select>
               </div>
               <Link to="/wishlist" className="p-2 text-slate-500 hover:text-red-500 transition-colors hidden sm:block">
                 <Heart className="w-5 h-5" />

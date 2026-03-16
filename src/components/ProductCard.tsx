@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import type { Product } from "@/types";
 import { useCartStore } from "@/lib/store";
+import { useCurrencyStore } from "@/lib/currency";
 import { WishlistButton } from "./WishlistButton";
 import { RatingStars } from "./RatingStars";
 import { Button } from "./ui/Button";
@@ -9,6 +10,7 @@ interface ProductCardProps {
 }
 export function ProductCard({ product }: ProductCardProps) {
   const addItem = useCartStore((state) => state.addItem);
+  const { format } = useCurrencyStore();
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
     addItem({
@@ -71,7 +73,7 @@ export function ProductCard({ product }: ProductCardProps) {
             />{" "}
             <p className="mt-2 font-display text-xl font-bold text-foreground">
               {" "}
-              ${product.price.toFixed(2)}{" "}
+              {format(product.price)}{" "}
             </p>{" "}
           </div>{" "}
           <Button
