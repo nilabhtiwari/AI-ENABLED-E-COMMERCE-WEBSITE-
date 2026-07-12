@@ -138,10 +138,9 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                 asChild
                 className="w-full h-12 text-lg rounded-xl shadow-md"
               >
-                {" "}
                 <Link to="/cart" onClick={onClose}>
                   Go to Checkout
-                </Link>{" "}
+                </Link>
               </Button>{" "}
             </div>{" "}
           </div>

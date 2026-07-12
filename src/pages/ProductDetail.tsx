@@ -16,6 +16,7 @@ export default function ProductDetail() {
     const [isWishlisted, setIsWishlisted] = useState(false);
     const [added, setAdded] = useState(false);
     const addItem = useCartStore(state => state.addItem);
+    const openCart = useCartStore(state => state.openCart);
 
     useEffect(() => {
         const fetchProduct = async () => {
@@ -41,6 +42,7 @@ export default function ProductDetail() {
 
     const handleAddToCart = () => {
         addItem({ id: product.id, title, price, quantity, image });
+        openCart();
         setAdded(true);
         setTimeout(() => setAdded(false), 2000);
     };

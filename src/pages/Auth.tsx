@@ -106,6 +106,16 @@ export default function Auth() {
                     <Button type="submit" className="w-full flex gap-2 justify-center" size="lg" disabled={loading}>
                         {loading ? 'Please wait...' : mode === 'login' ? <><LogIn className="w-4 h-4" /> Sign In</> : <><UserPlus className="w-4 h-4" /> Create Account</>}
                     </Button>
+
+                    {error.toLowerCase().includes('limit') && (
+                        <div className="mt-4 p-4 bg-amber-50 border border-amber-200 rounded-2xl">
+                           <p className="text-xs text-amber-800 mb-2">Supabase email limits reached? Use our instant merchant access:</p>
+                           <button type="button" onClick={() => { setEmail('merchant@example.com'); setPassword('merchant123'); setMode('login'); }}
+                               className="text-xs font-bold text-primary-600 hover:text-primary-700 underline">
+                               Fill Demo Merchant Credentials
+                           </button>
+                        </div>
+                    )}
                 </form>
                 <p className="text-center text-sm text-slate-500 mt-6">
                     {mode === 'login' ? "Don't have an account? " : "Already have an account? "}

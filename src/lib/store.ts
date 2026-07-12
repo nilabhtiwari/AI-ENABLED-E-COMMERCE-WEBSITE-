@@ -30,6 +30,9 @@ export interface CartItem {
 }
 
 interface CartState {
+    isCartOpen: boolean;
+    openCart: () => void;
+    closeCart: () => void;
     items: CartItem[];
     addItem: (item: CartItem) => void;
     removeItem: (id: string) => void;
@@ -41,17 +44,21 @@ interface CartState {
 export const useCartStore = create<CartState>()(
     persist(
         (set, get) => ({
+            isCartOpen: false,
+            openCart: () => set({ isCartOpen: true }),
+            closeCart: () => set({ isCartOpen: false }),
             items: [],
             addItem: (item) => set((state) => {
                 const existing = state.items.find(i => i.id === item.id);
                 if (existing) {
                     return {
+                        isCartOpen: true,
                         items: state.items.map(i =>
                             i.id === item.id ? { ...i, quantity: i.quantity + item.quantity } : i
                         )
                     };
                 }
-                return { items: [...state.items, item] };
+                return { isCartOpen: true, items: [...state.items, item] };
             }),
             removeItem: (id) => set((state) => ({
                 items: state.items.filter(i => i.id !== id)

@@ -9,10 +9,10 @@ import { supabase } from "@/lib/supabase";
 import { CartDrawer } from "./CartDrawer";
 
 const Navbar = () => {
-  const [isCartOpen, setIsCartOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const cartItemsCount = useCartStore((state) => state.items.length);
+  const { items, isCartOpen, openCart, closeCart } = useCartStore();
+  const cartItemsCount = items.length;
   const { user, profile } = useAuthStore();
   const { currency, setCurrency, currencies } = useCurrencyStore();
   const navigate = useNavigate();
@@ -65,7 +65,7 @@ const Navbar = () => {
               <Link to="/wishlist" className="p-2 text-slate-500 hover:text-red-500 transition-colors hidden sm:block">
                 <Heart className="w-5 h-5" />
               </Link>
-              <button onClick={() => setIsCartOpen(true)} className="relative p-2 text-slate-500 hover:text-primary-600 transition-colors">
+              <button onClick={openCart} className="relative p-2 text-slate-500 hover:text-primary-600 transition-colors">
                 <ShoppingBag className="w-5 h-5" />
                 {cartItemsCount > 0 && (
                   <span className="absolute top-1 right-1 h-4 w-4 rounded-full bg-primary-600 flex items-center justify-center text-[10px] font-bold text-white border-2 border-background">
@@ -111,7 +111,7 @@ const Navbar = () => {
           )}
         </div>
       </nav>
-      <CartDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
+      <CartDrawer isOpen={isCartOpen} onClose={closeCart} />
     </>
   );
 };

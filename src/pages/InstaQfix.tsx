@@ -9,6 +9,7 @@ interface Provider {
   phone: string;
   area: string;
   rating: number;
+  description?: string;
 }
 
 const professionIcon: Record<string, React.ReactNode> = {
@@ -16,7 +17,7 @@ const professionIcon: Record<string, React.ReactNode> = {
   electrician: <Zap className="w-5 h-5 text-yellow-500" />,
   plumber: <HardHat className="w-5 h-5 text-blue-500" />,
   carpenter: <HardHat className="w-5 h-5 text-amber-700" />,
-};
+}
 
 export default function InstaQfix() {
   const [providers, setProviders] = useState<Provider[]>([]);
@@ -71,8 +72,9 @@ export default function InstaQfix() {
                 ))}
                 <span className="text-xs ml-1 text-slate-500">{provider.rating}</span>
               </div>
-              <p className="text-sm text-slate-600 mb-4">{provider.area}</p>
-              <a href={`tel:${provider.phone}`} className="flex items-center gap-2 w-full justify-center bg-primary-50 text-primary-600 font-medium rounded-xl py-2.5 text-sm hover:bg-primary-100 transition-colors">
+              <p className="text-sm font-medium text-slate-700 mb-1">{provider.area}</p>
+              {provider.description && <p className="text-sm text-slate-500 mb-4 line-clamp-3">{provider.description}</p>}
+              <a href={`tel:${provider.phone}`} className="flex mt-auto items-center gap-2 w-full justify-center bg-primary-50 text-primary-600 font-medium rounded-xl py-2.5 text-sm hover:bg-primary-100 transition-colors">
                 <Phone className="w-4 h-4" /> {provider.phone}
               </a>
             </div>

@@ -10,6 +10,7 @@ interface ProductCardProps {
 }
 export function ProductCard({ product }: ProductCardProps) {
   const addItem = useCartStore((state) => state.addItem);
+  const openCart = useCartStore((state) => state.openCart);
   const { format } = useCurrencyStore();
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -20,6 +21,7 @@ export function ProductCard({ product }: ProductCardProps) {
       quantity: 1,
       image: product.images[0] || "https://via.placeholder.com/300",
     });
+    openCart();
   };
   return (
     <Link
